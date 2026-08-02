@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Playing Cards — Guia de Componentes</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: #0d1117;
+  color: #c9d1d9;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+header {
+  background: #161b22;
+  border-bottom: 1px solid #30363d;
+  padding: 18px 32px;
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+}
+header h1 { font-size: 1.1rem; color: #f0f6fc; font-weight: 600; }
+header span { font-size: 0.8rem; color: #8b949e; }
+
+.top {
+  display: flex;
+  flex: 1;
+  min-height: 500px;
+}
+
+/* ── Card demo panel ── */
+.card-demo {
+  width: 280px;
+  flex-shrink: 0;
+  background: #161b22;
+  border-right: 1px solid #30363d;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 28px 20px;
+}
+.card-demo-label {
+  font-size: 0.7rem;
+  color: #8b949e;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+}
+
+/* Card toggle pill */
+.card-switch {
+  display: flex;
+  border: 1px solid #30363d;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.sw-btn {
+  padding: 6px 14px;
+  border: none;
+  background: transparent;
+  color: #8b949e;
+  cursor: pointer;
+  font-size: .78rem;
+  font-weight: 600;
+  transition: background .15s, color .15s;
+}
+.sw-btn + .sw-btn { border-left: 1px solid #30363d; }
+.sw-btn.active { background: #21262d; color: #f0f6fc; }
+.sw-btn:hover:not(.active) { background: #161b22; color: #c9d1d9; }
+
+/* Playing card shell */
+.playing-card {
+  width: 180px;
+  height: 252px;
+  background: #fff;
+  border-radius: 12px;
+  border: 1.5px solid #c8c8c8;
+  position: relative;
+  box-shadow: 0 8px 40px rgba(0,0,0,.6);
+  flex-shrink: 0;
+}
+
+/* Highlight overlays */
+.hl {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .2s ease;
+}
+
+.card-hint {
+  font-size: 0.68rem;
+  color: #484f58;
+  text-align: center;
+  line-height: 1.6;
+}
+
+/* ── 8♦ card internals ── */
+.corner {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 5px 7px;
+  line-height: 1;
+}
+.corner.tl { top: 0; left: 0; }
+.corner.br { bottom: 0; right: 0; transform: rotate(180deg); }
+.c-rank { font-size: 15px; font-weight: 700; color: #cc0000; }
+.c-suit { font-size: 12px; color: #cc0000; }
+
+.pip-area {
+  position: absolute;
+  top: 40px; left: 10px; right: 10px; bottom: 40px;
+}
+.pip {
+  position: absolute;
+  font-size: 19px;
+  color: #cc0000;
+  transform: translate(-50%, -50%);
+  line-height: 1;
+  user-select: none;
+}
+.pip.inv { transform: translate(-50%, -50%) rotate(180deg); }
+
+/* ── K♣ face card internals ── */
+.face-center {
+  position: absolute;
+  top: 42px; left: 0; right: 0; bottom: 42px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+.face-decor-sym {
+  font-size: 13px;
+  font-family: Georgia, serif;
+  line-height: 1.2;
+}
+.face-rank-letter {
+  font-size: 52px;
+  font-weight: bold;
+  font-family: Georgia, serif;
+  line-height: 1;
+}
+.face-suit-center {
+  font-size: 18px;
+  font-family: Georgia, serif;
+  line-height: 1.2;
+}
+
+/* ── Components list ── */
+.components {
+  width: 280px;
+  flex-shrink: 0;
+  background: #0d1117;
+  border-right: 1px solid #30363d;
+  display: flex;
+  flex-direction: column;
+}
+.components-header {
+  padding: 16px 20px 10px;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: #8b949e;
+  border-bottom: 1px solid #21262d;
+}
+.comp-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 20px;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: #c9d1d9;
+  width: 100%;
+  text-align: left;
+  border-left: 3px solid transparent;
+  border-bottom: 1px solid #21262d;
+  transition: background .15s, border-color .15s, opacity .2s;
+}
+.comp-btn:hover { background: #161b22; }
+.comp-btn.active { background: #161b22; border-left-color: var(--accent); }
+.comp-btn.na:not(.active) { opacity: .38; }
+
+.comp-icon {
+  width: 34px; height: 34px;
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px;
+  flex-shrink: 0;
+  background: var(--accent);
+  color: var(--icon-color, #fff);
+}
+.comp-name { font-size: .88rem; font-weight: 600; color: #f0f6fc; display: block; }
+.comp-sub  { font-size: .72rem; color: #8b949e; display: block; margin-top: 1px; }
+
+/* ── Detail panel ── */
+.detail {
+  display: none;
+  background: #161b22;
+  border-top: 1px solid #30363d;
+  padding: 28px 32px 32px;
+}
+.detail.visible {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.2fr;
+  gap: 32px;
+}
+
+.d-header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.d-icon {
+  width: 38px; height: 38px; border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px; flex-shrink: 0;
+}
+.d-title { font-size: 1.1rem; font-weight: 700; color: #f0f6fc; }
+.d-badge {
+  display: inline-block;
+  font-size: .65rem; font-weight: 600;
+  padding: 2px 8px; border-radius: 20px; border: 1px solid;
+  margin-top: 4px;
+  font-family: 'Cascadia Code', 'JetBrains Mono', Consolas, monospace;
+}
+.d-file { font-size: .72rem; color: #8b949e; margin-top: 4px; }
+
+.section-label {
+  font-size: .68rem;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: #8b949e;
+  margin-top: 18px;
+  margin-bottom: 10px;
+}
+.section-label:first-child { margin-top: 0; }
+
+.d-desc { font-size: .84rem; line-height: 1.75; color: #adb5bd; }
+
+.na-banner {
+  background: rgba(240,136,62,.1);
+  border: 1px solid rgba(240,136,62,.35);
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: .78rem;
+  color: #f0883e;
+  margin-top: 10px;
+  margin-bottom: 14px;
+}
+
+.param-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 0;
+  border-bottom: 1px solid #21262d;
+  font-size: .8rem;
+}
+.param-row:last-child { border-bottom: none; }
+.param-sig { font-family: 'Cascadia Code', 'JetBrains Mono', Consolas, monospace; }
+.param-n { color: #e5c07b; }
+.param-t { color: #79c0ff; }
+.param-d { color: #8b949e; font-size: .75rem; margin-top: 1px; }
+
+pre {
+  background: #0d1117;
+  border: 1px solid #30363d;
+  border-radius: 8px;
+  padding: 16px;
+  overflow-x: auto;
+  font-family: 'Cascadia Code', 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+  font-size: .75rem;
+  line-height: 1.65;
+  white-space: pre;
+}
+.kw { color: #ff7b72; }
+.ty { color: #79c0ff; }
+.fn { color: #d2a8ff; }
+.st { color: #a5d6ff; }
+.cm { color: #8b949e; font-style: italic; }
+.an { color: #ffa657; }
+.nm { color: #79c0ff; }
+.pr { color: #cae8ff; }
+
+/* ── Style picker ── */
+.style-picker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+.theme-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.theme-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  background: none;
+  border: 2px solid transparent;
+  border-radius: 7px;
+  cursor: pointer;
+  padding: 4px 5px;
+  transition: border-color .15s;
+}
+.theme-btn.active { border-color: #58a6ff; }
+.theme-btn:hover:not(.active) { border-color: #30363d; }
+.theme-swatch {
+  width: 32px;
+  height: 44px;
+  border-radius: 4px;
+  background: var(--sw-bg, #fff);
+  border: 1.5px solid var(--sw-border, #ccc);
+  position: relative;
+}
+.theme-swatch::after {
+  content: '♦';
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--sw-suit, #cc0000);
+  font-size: 13px;
+  line-height: 1;
+}
+.theme-name {
+  font-size: .63rem;
+  color: #8b949e;
+}
+.theme-btn.active .theme-name { color: #58a6ff; }
+.cp-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: 160px;
+}
+.cp-label {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  font-size: .68rem;
+  color: #8b949e;
+  cursor: pointer;
+}
+.cp-label input[type="color"] {
+  width: 100%;
+  height: 26px;
+  border: 1px solid #30363d;
+  border-radius: 5px;
+  background: transparent;
+  cursor: pointer;
+  padding: 1px 3px;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>&#x1F0CF; Playing Cards — Guia de Componentes Compose</h1>
+  <span>Clica num componente para ver a explicação e o código</span>
+</header>
+
+<div class="top">
+
+  <!-- Card visualization -->
+  <div class="card-demo">
+    <div class="card-demo-label" id="card-label">8 de Ouros</div>
+
+    <div class="card-switch">
+      <button class="sw-btn active" id="sw-numeric" onclick="showCard('numeric')">8&#x2666; Numérica</button>
+      <button class="sw-btn"        id="sw-face"    onclick="showCard('face')">K&#x2663; Figura</button>
+    </div>
+
+    <!-- 8♦ numeric card -->
+    <div class="playing-card" id="card-8d">
+      <div class="hl" id="hl-8d-all"   style="inset:-4px;border:3px solid #e94560;background:rgba(233,69,96,.07);border-radius:14px;"></div>
+      <div class="hl" id="hl-8d-paper" style="inset:0;background:rgba(88,166,255,.13);border:3px solid #58a6ff;border-radius:10px;"></div>
+      <div class="hl" id="hl-8d-tl"    style="top:-3px;left:-3px;width:48px;height:56px;border:2.5px solid #f0883e;background:rgba(240,136,62,.18);border-radius:12px 3px 3px 3px;"></div>
+      <div class="hl" id="hl-8d-br"    style="bottom:-3px;right:-3px;width:48px;height:56px;border:2.5px solid #f0883e;background:rgba(240,136,62,.18);border-radius:3px 3px 12px 3px;"></div>
+      <div class="hl" id="hl-8d-pips"  style="top:40px;left:8px;right:8px;bottom:40px;border:2.5px solid #3fb950;background:rgba(63,185,80,.1);border-radius:4px;"></div>
+      <div class="hl" id="hl-8d-sym"   style="top:40px;left:8px;right:8px;bottom:40px;border:2.5px solid #bc8cff;background:rgba(188,140,255,.1);border-radius:4px;"></div>
+
+      <div class="corner tl">
+        <span class="c-rank">8</span>
+        <span class="c-suit">&#x2666;</span>
+      </div>
+      <div class="pip-area">
+        <span class="pip"     style="left:25%;top:15%">&#x2666;</span>
+        <span class="pip"     style="left:75%;top:15%">&#x2666;</span>
+        <span class="pip"     style="left:50%;top:27%">&#x2666;</span>
+        <span class="pip"     style="left:25%;top:50%">&#x2666;</span>
+        <span class="pip"     style="left:75%;top:50%">&#x2666;</span>
+        <span class="pip inv" style="left:50%;top:73%">&#x2666;</span>
+        <span class="pip inv" style="left:25%;top:85%">&#x2666;</span>
+        <span class="pip inv" style="left:75%;top:85%">&#x2666;</span>
+      </div>
+      <div class="corner br">
+        <span class="c-rank">8</span>
+        <span class="c-suit">&#x2666;</span>
+      </div>
+    </div>
+
+    <!-- K♣ face card (hidden initially) -->
+    <div class="playing-card" id="card-kc" style="display:none">
+      <div class="hl" id="hl-kc-all"    style="inset:-4px;border:3px solid #e94560;background:rgba(233,69,96,.07);border-radius:14px;"></div>
+      <div class="hl" id="hl-kc-paper"  style="inset:0;background:rgba(88,166,255,.13);border:3px solid #58a6ff;border-radius:10px;"></div>
+      <div class="hl" id="hl-kc-tl"     style="top:-3px;left:-3px;width:48px;height:56px;border:2.5px solid #f0883e;background:rgba(240,136,62,.18);border-radius:12px 3px 3px 3px;"></div>
+      <div class="hl" id="hl-kc-br"     style="bottom:-3px;right:-3px;width:48px;height:56px;border:2.5px solid #f0883e;background:rgba(240,136,62,.18);border-radius:3px 3px 12px 3px;"></div>
+      <div class="hl" id="hl-kc-center" style="top:42px;left:8px;right:8px;bottom:42px;border:2.5px solid #3fb950;background:rgba(63,185,80,.1);border-radius:4px;"></div>
+      <div class="hl" id="hl-kc-sym"    style="top:42px;left:8px;right:8px;bottom:42px;border:2.5px solid #bc8cff;background:rgba(188,140,255,.1);border-radius:4px;"></div>
+
+      <div class="corner tl">
+        <span class="c-rank" style="color:#111">K</span>
+        <span class="c-suit" style="color:#111">&#x2663;</span>
+      </div>
+      <div class="face-center">
+        <span class="face-decor-sym" style="color:#111">&#x265B;</span>
+        <span class="face-rank-letter" style="color:#111">K</span>
+        <span class="face-suit-center" style="color:#111">&#x2663;</span>
+      </div>
+      <div class="corner br">
+        <span class="c-rank" style="color:#111">K</span>
+        <span class="c-suit" style="color:#111">&#x2663;</span>
+      </div>
+    </div>
+
+    <!-- Style / colour picker -->
+    <div class="style-picker">
+      <div class="card-demo-label">Estilo da Carta</div>
+      <div class="theme-row">
+        <button class="theme-btn active" data-theme="classic" onclick="applyTheme('classic')" title="Clássico">
+          <div class="theme-swatch" style="--sw-bg:#ffffff;--sw-border:#c8c8c8;--sw-suit:#cc0000"></div>
+          <span class="theme-name">Clássico</span>
+        </button>
+        <button class="theme-btn" data-theme="blue" onclick="applyTheme('blue')" title="Azul">
+          <div class="theme-swatch" style="--sw-bg:#ffffff;--sw-border:#a0b8d8;--sw-suit:#1565c0"></div>
+          <span class="theme-name">Azul</span>
+        </button>
+        <button class="theme-btn" data-theme="dark" onclick="applyTheme('dark')" title="Escuro">
+          <div class="theme-swatch" style="--sw-bg:#16213e;--sw-border:#4a4a7a;--sw-suit:#ff6b6b"></div>
+          <span class="theme-name">Escuro</span>
+        </button>
+        <button class="theme-btn" data-theme="cream" onclick="applyTheme('cream')" title="Creme">
+          <div class="theme-swatch" style="--sw-bg:#faf5eb;--sw-border:#c4a882;--sw-suit:#7b1c1c"></div>
+          <span class="theme-name">Creme</span>
+        </button>
+        <button class="theme-btn" data-theme="gold" onclick="applyTheme('gold')" title="Dourado">
+          <div class="theme-swatch" style="--sw-bg:#1a1200;--sw-border:#806000;--sw-suit:#ffd700"></div>
+          <span class="theme-name">Dourado</span>
+        </button>
+      </div>
+      <div class="cp-grid">
+        <label class="cp-label">
+          <span>Fundo</span>
+          <input type="color" id="cp-paper"  value="#ffffff" oninput="applyCustom()">
+        </label>
+        <label class="cp-label">
+          <span>Borda</span>
+          <input type="color" id="cp-border" value="#c8c8c8" oninput="applyCustom()">
+        </label>
+        <label class="cp-label">
+          <span>♥ ♦</span>
+          <input type="color" id="cp-red"    value="#cc0000" oninput="applyCustom()">
+        </label>
+        <label class="cp-label">
+          <span>♠ ♣</span>
+          <input type="color" id="cp-black"  value="#111111" oninput="applyCustom()">
+        </label>
+      </div>
+    </div>
+
+    <div class="card-hint">
+      As zonas coloridas mostram<br>qual parte corresponde<br>ao componente selecionado
+    </div>
+  </div>
+
+  <!-- Component buttons -->
+  <div class="components">
+    <div class="components-header">Componentes</div>
+
+    <button class="comp-btn" data-key="cardstyle"
+            style="--accent:#e94560"
+            onclick="selectComp(this)">
+      <div class="comp-icon">&#x2699;</div>
+      <div>
+        <span class="comp-name">CardStyle</span>
+        <span class="comp-sub">Configuração visual da carta</span>
+      </div>
+    </button>
+
+    <button class="comp-btn" data-key="paper"
+            style="--accent:#58a6ff; --icon-color:#0d1117"
+            onclick="selectComp(this)">
+      <div class="comp-icon">&#x25AD;</div>
+      <div>
+        <span class="comp-name">Paper</span>
+        <span class="comp-sub">Fundo e forma base da carta</span>
+      </div>
+    </button>
+
+    <button class="comp-btn" data-key="cardcorner"
+            style="--accent:#f0883e; --icon-color:#0d1117"
+            onclick="selectComp(this)">
+      <div class="comp-icon">&#x25E4;</div>
+      <div>
+        <span class="comp-name">CardCorner</span>
+        <span class="comp-sub">Indicador de rank e naipe nos cantos</span>
+      </div>
+    </button>
+
+    <button class="comp-btn" data-key="suitsymbol"
+            style="--accent:#bc8cff"
+            onclick="selectComp(this)">
+      <div class="comp-icon">&#x2666;</div>
+      <div>
+        <span class="comp-name">SuitSymbol</span>
+        <span class="comp-sub">Símbolo de naipe renderizável</span>
+      </div>
+    </button>
+
+    <button class="comp-btn" data-key="cardvalue" data-numeric-only="true"
+            style="--accent:#3fb950; --icon-color:#0d1117"
+            onclick="selectComp(this)">
+      <div class="comp-icon">&#x229E;</div>
+      <div>
+        <span class="comp-name">CardValue</span>
+        <span class="comp-sub">Área central — pips ou Ás</span>
+      </div>
+    </button>
+
+    <button class="comp-btn" data-key="playingcard"
+            style="--accent:#e94560"
+            onclick="selectComp(this)">
+      <div class="comp-icon">&#x1F0CF;</div>
+      <div>
+        <span class="comp-name">PlayingCard</span>
+        <span class="comp-sub">Composição final da carta</span>
+      </div>
+    </button>
+  </div>
+
+  <div style="flex:1; background:#0d1117"></div>
+</div>
+
+<!-- Detail panel -->
+<div class="detail" id="detail">
+  <div>
+    <div class="d-header">
+      <div class="d-icon" id="d-icon"></div>
+      <div>
+        <div class="d-title" id="d-title"></div>
+        <div class="d-badge" id="d-badge"></div>
+        <div class="d-file"  id="d-file"></div>
+      </div>
+    </div>
+    <div class="section-label">Parâmetros</div>
+    <div id="d-params"></div>
+  </div>
+
+  <div>
+    <div class="section-label">Descrição</div>
+    <div class="na-banner" id="na-banner" style="display:none">
+      &#x26A0; CardValue não é usado em figuras (J, Q, K) — a área central é gerida por FaceCard com símbolo decorativo + rank + naipe.
+    </div>
+    <div class="d-desc" id="d-desc"></div>
+  </div>
+
+  <div>
+    <div class="section-label">Código</div>
+    <pre id="d-code"></pre>
+  </div>
+</div>
+
+<script>
+var C = {
+  cardstyle: {
+    icon: '&#x2699;', accent: '#e94560', iconColor: '#fff',
+    title: 'CardStyle', badge: 'data class', file: 'CardStyle.kt',
+    hlNumeric: ['hl-8d-all'],
+    hlFace:    ['hl-kc-all'],
+    desc: 'CardStyle é a "folha de estilos" de toda a biblioteca — um data class imutável que centraliza todas as propriedades visuais: cores, dimensões, tipografia e bordas. Qualquer componente que precise de uma decisão visual recebe um CardStyle por parâmetro.\n\nAo usar .copy() podes criar variações do estilo (ex: carta com fundo creme, ou naipes maiores) sem duplicar código. ClassicCardStyle é o estilo pré-definido pronto a usar.\n\nComo é um data class puro (sem lambdas), é estruturalmente estável — o Compose consegue detetar que não houve recomposição desnecessária quando o estilo não mudou.',
+    params: [
+      ['paperColor', 'Color', 'Cor de fundo da carta'],
+      ['borderColor / borderWidth', 'Color · Dp', 'Borda exterior'],
+      ['cornerRadius', 'Dp', 'Raio dos cantos arredondados'],
+      ['cardWidth / cardHeight', 'Dp', 'Dimensões fixas (80×112 dp)'],
+      ['redSuitColor', 'Color', 'Cor de Copas ♥ e Ouros ♦ — e do Joker vermelho'],
+      ['blackSuitColor', 'Color', 'Cor de Espadas ♠ e Paus ♣ — e do Joker preto'],
+      ['rankFontSize / cornerSuitFontSize', 'TextUnit', 'Tipografia nos cantos'],
+      ['pipFontSize', 'TextUnit', 'Tamanho dos pips numéricos'],
+      ['aceFontSize', 'TextUnit', 'Tamanho do símbolo do Ás'],
+      ['faceFontSize', 'TextUnit', 'Tamanho da letra J / Q / K na área central'],
+      ['faceSuitFontSize', 'TextUnit', 'Tamanho do naipe e decor na área central das figuras'],
+    ],
+    code: '<span class="kw">data class</span> <span class="ty">CardStyle</span>(\n  <span class="kw">val</span> <span class="pr">paperColor</span>: <span class="ty">Color</span>          = <span class="ty">Color</span>.White,\n  <span class="kw">val</span> <span class="pr">borderColor</span>: <span class="ty">Color</span>         = <span class="ty">Color</span>(<span class="nm">0xFFBBBBBB</span>),\n  <span class="kw">val</span> <span class="pr">borderWidth</span>: <span class="ty">Dp</span>           = <span class="nm">1</span>.dp,\n  <span class="kw">val</span> <span class="pr">cornerRadius</span>: <span class="ty">Dp</span>          = <span class="nm">8</span>.dp,\n  <span class="kw">val</span> <span class="pr">cardWidth</span>: <span class="ty">Dp</span>             = <span class="nm">80</span>.dp,\n  <span class="kw">val</span> <span class="pr">cardHeight</span>: <span class="ty">Dp</span>            = <span class="nm">112</span>.dp,\n  <span class="kw">val</span> <span class="pr">redSuitColor</span>: <span class="ty">Color</span>        = <span class="ty">Color</span>(<span class="nm">0xFFCC0000</span>),\n  <span class="kw">val</span> <span class="pr">blackSuitColor</span>: <span class="ty">Color</span>      = <span class="ty">Color</span>(<span class="nm">0xFF111111</span>),\n  <span class="kw">val</span> <span class="pr">pipFontSize</span>: <span class="ty">TextUnit</span>      = <span class="nm">16</span>.sp,\n  <span class="kw">val</span> <span class="pr">aceFontSize</span>: <span class="ty">TextUnit</span>      = <span class="nm">36</span>.sp,\n  <span class="kw">val</span> <span class="pr">faceFontSize</span>: <span class="ty">TextUnit</span>     = <span class="nm">32</span>.sp,\n  <span class="kw">val</span> <span class="pr">faceSuitFontSize</span>: <span class="ty">TextUnit</span> = <span class="nm">20</span>.sp,\n)\n\n<span class="kw">val</span> <span class="pr">ClassicCardStyle</span> = <span class="ty">CardStyle</span>()\n\n<span class="cm">// Variação — naipes azuis:</span>\n<span class="kw">val</span> <span class="pr">BlueStyle</span> = ClassicCardStyle.copy(\n  redSuitColor  = <span class="ty">Color</span>(<span class="nm">0xFF1565C0</span>),\n  blackSuitColor = <span class="ty">Color</span>(<span class="nm">0xFF0D47A1</span>)\n)'
+  },
+
+  paper: {
+    icon: '&#x25AD;', accent: '#58a6ff', iconColor: '#0d1117',
+    title: 'Paper', badge: '@Composable', file: 'Paper.kt',
+    hlNumeric: ['hl-8d-paper'],
+    hlFace:    ['hl-kc-paper'],
+    desc: 'Paper é o componente base — o equivalente físico de uma folha de papel. Fornece exclusivamente a superfície visual: fundo colorido, cantos arredondados e borda. Não tem qualquer conhecimento de ranks, naipes ou pips.\n\nUsa requiredSize() em vez de size() para garantir que as dimensões da carta nunca são sobrescritas pelo layout pai — sem isto, uma Column ou LazyRow com altura limitada espalmaria a carta.\n\nO slot content é um BoxScope, o que permite que os componentes filhos usem Modifier.align() para se posicionarem dentro da carta.',
+    params: [
+      ['style', 'CardStyle', 'Fornece paperColor, borderColor, borderWidth, cornerRadius, cardWidth, cardHeight'],
+      ['modifier', 'Modifier', 'Modifier externo — tipicamente vazio, padding, ou clickable()'],
+      ['content', '@Composable BoxScope.() -> Unit', 'Tudo o que é composto por cima do fundo da carta'],
+    ],
+    code: '<span class="an">@Composable</span>\n<span class="kw">fun</span> <span class="fn">Paper</span>(\n  <span class="pr">style</span>: <span class="ty">CardStyle</span>,\n  <span class="pr">modifier</span>: <span class="ty">Modifier</span> = Modifier,\n  <span class="pr">content</span>: <span class="an">@Composable</span> <span class="ty">BoxScope</span>.() -> <span class="ty">Unit</span> = {}\n) {\n  <span class="kw">val</span> shape = <span class="ty">RoundedCornerShape</span>(style.cornerRadius)\n  <span class="ty">Box</span>(\n    modifier = modifier\n      <span class="cm">// requiredSize ignora constraints do pai</span>\n      <span class="cm">// evita distorção em LazyColumn/Row</span>\n      .requiredSize(style.cardWidth, style.cardHeight)\n      .clip(shape)\n      .background(style.paperColor)\n      .border(style.borderWidth, style.borderColor, shape),\n    content = content\n  )\n}'
+  },
+
+  cardcorner: {
+    icon: '&#x25E4;', accent: '#f0883e', iconColor: '#0d1117',
+    title: 'CardCorner', badge: 'internal @Composable', file: 'PlayingCard.kt',
+    hlNumeric: ['hl-8d-tl', 'hl-8d-br'],
+    hlFace:    ['hl-kc-tl', 'hl-kc-br'],
+    desc: 'CardCorner é um composable privado que renderiza o indicador de canto: o rank e o símbolo do naipe empilhados numa Column.\n\nÉ usado em dois contextos distintos:\n• Cartas numéricas (A–10) — via StandardCard\n• Figuras (J/Q/K) — via FaceCard\n\nEm ambos os casos aparece duas vezes: canto superior-esquerdo (orientação normal) e canto inferior-direito com Modifier.rotate(180f). O Joker não usa CardCorner — tem a sua própria representação com estrelas nos cantos.\n\nPor ser privado, não faz parte da API pública. É um detalhe de implementação partilhado entre StandardCard e FaceCard.',
+    params: [
+      ['rank', 'Rank', 'Rank da carta — converte para display com rank.toDisplay()'],
+      ['suit', 'Suit', 'Naipe — determina a cor via suit.color(style)'],
+      ['style', 'CardStyle', 'Para rankFontSize, cornerSuitFontSize e cores'],
+      ['modifier', 'Modifier', 'Recebe align() + padding() + rotate() do chamador'],
+    ],
+    code: '<span class="an">@Composable</span>\n<span class="kw">private fun</span> <span class="fn">CardCorner</span>(\n  <span class="pr">rank</span>: <span class="ty">Rank</span>, <span class="pr">suit</span>: <span class="ty">Suit</span>,\n  <span class="pr">style</span>: <span class="ty">CardStyle</span>,\n  <span class="pr">modifier</span>: <span class="ty">Modifier</span> = Modifier\n) {\n  <span class="ty">Column</span>(modifier = modifier,\n    horizontalAlignment = <span class="ty">Alignment</span>.CenterHorizontally) {\n    <span class="ty">Text</span>(\n      text       = rank.toDisplay(),\n      color      = suit.color(style),\n      fontSize   = style.rankFontSize,\n      fontWeight = <span class="ty">FontWeight</span>.Bold,\n      lineHeight = style.rankFontSize\n    )\n    <span class="fn">SuitSymbol</span>(suit, style, style.cornerSuitFontSize)\n  }\n}\n\n<span class="cm">// Usado tanto em StandardCard como em FaceCard:</span>\n<span class="fn">CardCorner</span>(rank, suit, style,\n  Modifier.align(<span class="ty">Alignment</span>.TopStart).padding(<span class="nm">3</span>.dp))\n<span class="fn">CardCorner</span>(rank, suit, style,\n  Modifier.align(<span class="ty">Alignment</span>.BottomEnd).padding(<span class="nm">3</span>.dp).rotate(<span class="nm">180f</span>))'
+  },
+
+  suitsymbol: {
+    icon: '&#x2666;', accent: '#bc8cff', iconColor: '#fff',
+    title: 'SuitSymbol', badge: '@Composable', file: 'SuitSymbol.kt',
+    hlNumeric: ['hl-8d-sym', 'hl-8d-tl', 'hl-8d-br'],
+    hlFace:    ['hl-kc-sym', 'hl-kc-tl', 'hl-kc-br'],
+    desc: 'SuitSymbol é o átomo visual da biblioteca — renderiza um único símbolo Unicode com a cor determinada pelo CardStyle. É reutilizado em três contextos:\n• Nos cantos de qualquer carta (via CardCorner, tanto numéricas como figuras)\n• Em cada pip da área central das cartas numéricas (via PipGrid)\n• No símbolo do naipe da área central das figuras (via FaceCard)\n\nO parâmetro inverted=true aplica Modifier.rotate(180°) para os pips da metade inferior da carta — num baralho real, os símbolos de baixo estão de cabeça para baixo.\n\nLineHeightStyle.Trim.Both remove o padding extra que o Text reserva acima e abaixo do glif. Sem isto, a rotação 180° deslocaria os pips invertidos em relação aos normais.',
+    params: [
+      ['suit', 'Suit', 'O naipe a renderizar (CLUBS, DIAMONDS, HEARTS, SPADES)'],
+      ['style', 'CardStyle', 'Fornece redSuitColor e blackSuitColor'],
+      ['fontSize', 'TextUnit', 'Tamanho do símbolo — varia por contexto (pip, canto, figura)'],
+      ['inverted', 'Boolean', 'Se true, roda 180° — para pips da metade inferior'],
+      ['modifier', 'Modifier', 'Modifier adicional'],
+    ],
+    code: '<span class="kw">fun</span> <span class="ty">Suit</span>.<span class="fn">unicode</span>(): <span class="ty">String</span> = <span class="kw">when</span> (<span class="kw">this</span>) {\n  <span class="ty">Suit</span>.SPADES   -> <span class="st">"&#x2660;"</span>\n  <span class="ty">Suit</span>.HEARTS   -> <span class="st">"&#x2665;"</span>\n  <span class="ty">Suit</span>.DIAMONDS -> <span class="st">"&#x2666;"</span>\n  <span class="ty">Suit</span>.CLUBS    -> <span class="st">"&#x2663;"</span>\n}\n<span class="kw">fun</span> <span class="ty">Suit</span>.<span class="fn">color</span>(<span class="pr">s</span>: <span class="ty">CardStyle</span>) = <span class="kw">when</span> (<span class="kw">this</span>) {\n  <span class="ty">Suit</span>.HEARTS, <span class="ty">Suit</span>.DIAMONDS -> s.redSuitColor\n  <span class="ty">Suit</span>.SPADES, <span class="ty">Suit</span>.CLUBS   -> s.blackSuitColor\n}\n\n<span class="an">@Composable</span>\n<span class="kw">fun</span> <span class="fn">SuitSymbol</span>(\n  <span class="pr">suit</span>: <span class="ty">Suit</span>, <span class="pr">style</span>: <span class="ty">CardStyle</span>,\n  <span class="pr">fontSize</span>: <span class="ty">TextUnit</span>,\n  <span class="pr">inverted</span>: <span class="ty">Boolean</span> = <span class="kw">false</span>,\n  <span class="pr">modifier</span>: <span class="ty">Modifier</span> = Modifier\n) {\n  <span class="ty">Text</span>(\n    text       = suit.unicode(),\n    color      = suit.color(style),\n    fontSize   = fontSize,\n    lineHeight = fontSize,\n    style = <span class="ty">TextStyle</span>(lineHeightStyle = <span class="ty">LineHeightStyle</span>(\n      alignment = <span class="ty">LineHeightStyle</span>.<span class="ty">Alignment</span>.Center,\n      trim      = <span class="ty">LineHeightStyle</span>.<span class="ty">Trim</span>.Both\n    )),\n    modifier = modifier.then(\n      <span class="kw">if</span> (inverted) Modifier.rotate(<span class="nm">180f</span>) <span class="kw">else</span> Modifier\n    )\n  )\n}'
+  },
+
+  cardvalue: {
+    icon: '&#x229E;', accent: '#3fb950', iconColor: '#0d1117',
+    title: 'CardValue', badge: '@Composable', file: 'CardValue.kt',
+    naForFace: true,
+    hlNumeric: ['hl-8d-pips'],
+    hlFace:    [],
+    desc: 'CardValue gere a área central das cartas numéricas:\n• Ás → símbolo único grande centrado (AcePip)\n• 2 a 10 → grelha de pips no layout clássico de baralho (PipGrid)\n\nJ, Q e K não passam por CardValue — a sua área central é gerida por FaceCard (símbolo decorativo + rank + naipe).\n\nA posição de cada pip é descrita por PipPosition(xFraction, yFraction, inverted) — coordenadas normalizadas 0–1 dentro da área disponível. O composable Layout posiciona cada SuitSymbol calculando: offset = (fraction × size − glyph/2) para centrar cada símbolo na sua posição fracional.',
+    params: [
+      ['rank', 'Rank', 'Determina o conteúdo: Ás (símbolo grande) ou 2–10 (pip grid)'],
+      ['suit', 'Suit', 'Passado a cada SuitSymbol para cor e símbolo'],
+      ['style', 'CardStyle', 'pipFontSize, aceFontSize e cores'],
+      ['modifier', 'Modifier', 'fillMaxSize + padding para afastar dos cantos'],
+    ],
+    code: '<span class="kw">data class</span> <span class="ty">PipPosition</span>(\n  <span class="kw">val</span> <span class="pr">xFraction</span>: <span class="ty">Float</span>,  <span class="cm">// 0.0=esq  1.0=dir</span>\n  <span class="kw">val</span> <span class="pr">yFraction</span>: <span class="ty">Float</span>,  <span class="cm">// 0.0=topo 1.0=fundo</span>\n  <span class="kw">val</span> <span class="pr">inverted</span>: <span class="ty">Boolean</span> = <span class="kw">false</span>\n)\n\n<span class="cm">// 8 de Ouros — 8 pips:</span>\n<span class="ty">Rank</span>.EIGHT -> listOf(\n  pip(<span class="nm">.25f</span>,<span class="nm">.15f</span>), pip(<span class="nm">.75f</span>,<span class="nm">.15f</span>),   <span class="cm">// topo L/R</span>\n  pip(<span class="nm">.50f</span>,<span class="nm">.27f</span>),                     <span class="cm">// centro-alto</span>\n  pip(<span class="nm">.25f</span>,<span class="nm">.50f</span>), pip(<span class="nm">.75f</span>,<span class="nm">.50f</span>),   <span class="cm">// meio L/R</span>\n  pip(<span class="nm">.50f</span>,<span class="nm">.73f</span>, inv=<span class="kw">true</span>),          <span class="cm">// centro-baixo ↑</span>\n  pip(<span class="nm">.25f</span>,<span class="nm">.85f</span>, inv=<span class="kw">true</span>),          <span class="cm">// fundo-esq ↑</span>\n  pip(<span class="nm">.75f</span>,<span class="nm">.85f</span>, inv=<span class="kw">true</span>)           <span class="cm">// fundo-dir ↑</span>\n)\n\n<span class="cm">// Posicionamento com Layout (sem BoxWithConstraints):</span>\n<span class="ty">Layout</span>(content = {\n  positions.forEach { <span class="fn">SuitSymbol</span>(..., it.inverted) }\n}) { measurables, c ->\n  <span class="kw">val</span> p = measurables.map { it.measure(c.copy(min=<span class="nm">0</span>)) }\n  layout(c.maxWidth, c.maxHeight) {\n    positions.forEachIndexed { i, pos ->\n      p[i].placeRelative(\n        x = (c.maxWidth  * pos.xFraction - p[i].width  / <span class="nm">2f</span>).toInt(),\n        y = (c.maxHeight * pos.yFraction - p[i].height / <span class="nm">2f</span>).toInt()\n      )\n    }\n  }\n}'
+  },
+
+  playingcard: {
+    icon: '&#x1F0CF;', accent: '#e94560', iconColor: '#fff',
+    title: 'PlayingCard', badge: '@Composable  API pública', file: 'PlayingCard.kt',
+    hlNumeric: ['hl-8d-all'],
+    hlFace:    ['hl-kc-all', 'hl-kc-center'],
+    desc: 'PlayingCard é o único ponto de entrada público da biblioteca. Recebe um Card do modelo e um CardStyle, e decide o que renderizar dentro de Paper:\n\n• Cartas numéricas (A–10) → dois CardCorner + CardValue (pip grid)\n• Figuras (J, Q, K) → FaceCard: dois CardCorner + coluna central com símbolo decorativo, letra do rank e SuitSymbol\n• Joker → JokerContent: estrela de canto + coluna central com ★ grande + "JOKER"\n\nfaceRenderer e jokerRenderer permitem substituir o rendering por defeito — útil para injetar imagens PNG ou arte personalizada. O sealed class Card garante que o when é exaustivo.',
+    params: [
+      ['card', 'Card', 'Card.Standard(suit, rank) ou Card.Joker(color) do modelo de domínio'],
+      ['style', 'CardStyle', 'Visual completo. Default: ClassicCardStyle'],
+      ['modifier', 'Modifier', 'Layout externo — padding, clickable(), animações'],
+      ['faceRenderer', '(@Composable (Rank, Suit) -> Unit)?', 'Override para J/Q/K — null usa FaceCard composable'],
+      ['jokerRenderer', '(@Composable (JokerColor) -> Unit)?', 'Override para Joker — null usa JokerContent composable'],
+    ],
+    code: '<span class="an">@Composable</span>\n<span class="kw">fun</span> <span class="fn">PlayingCard</span>(\n  <span class="pr">card</span>: <span class="ty">Card</span>,\n  <span class="pr">style</span>: <span class="ty">CardStyle</span> = ClassicCardStyle,\n  <span class="pr">modifier</span>: <span class="ty">Modifier</span> = Modifier,\n  <span class="pr">faceRenderer</span>: (<span class="an">@Composable</span> (<span class="ty">Rank</span>, <span class="ty">Suit</span>) -> <span class="ty">Unit</span>)? = <span class="kw">null</span>,\n  <span class="pr">jokerRenderer</span>: (<span class="an">@Composable</span> (<span class="ty">JokerColor</span>) -> <span class="ty">Unit</span>)? = <span class="kw">null</span>\n) {\n  <span class="fn">Paper</span>(style, modifier) {\n    <span class="kw">when</span> (card) {\n      <span class="kw">is</span> <span class="ty">Card</span>.<span class="ty">Standard</span> -> <span class="fn">StandardCard</span>(card, style, faceRenderer)\n      <span class="kw">is</span> <span class="ty">Card</span>.<span class="ty">Joker</span>    -> <span class="fn">JokerCard</span>(card, style, jokerRenderer)\n    }\n  }\n}\n\n<span class="cm">// Por defeito: composable puro, totalmente style-driven</span>\n<span class="fn">PlayingCard</span>(card = <span class="ty">Card</span>.<span class="ty">Standard</span>(<span class="ty">Suit</span>.CLUBS, <span class="ty">Rank</span>.KING))\n\n<span class="cm">// Override com PNG para figuras:</span>\n<span class="fn">PlayingCard</span>(card, faceRenderer = { r, s -> <span class="fn">FaceImage</span>(r, s) })\n\n<span class="cm">// Override com PNG para Joker:</span>\n<span class="fn">PlayingCard</span>(card, jokerRenderer = { c -> <span class="fn">JokerImage</span>(c) })'
+  }
+};
+
+var currentCardType = 'numeric';
+var currentKey = null;
+
+function clearHighlights() {
+  document.querySelectorAll('.hl').forEach(function(el) { el.style.opacity = '0'; });
+}
+
+function applyHighlights(key) {
+  var d = C[key];
+  var ids = currentCardType === 'numeric' ? (d.hlNumeric || []) : (d.hlFace || []);
+  ids.forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.style.opacity = '1';
+  });
+}
+
+function showCard(type) {
+  currentCardType = type;
+
+  document.getElementById('card-8d').style.display = type === 'numeric' ? '' : 'none';
+  document.getElementById('card-kc').style.display = type === 'face'    ? '' : 'none';
+
+  document.getElementById('card-label').textContent =
+    type === 'numeric' ? '8 de Ouros' : 'K de Paus';
+
+  document.getElementById('sw-numeric').className =
+    'sw-btn' + (type === 'numeric' ? ' active' : '');
+  document.getElementById('sw-face').className =
+    'sw-btn' + (type === 'face' ? ' active' : '');
+
+  document.querySelectorAll('.comp-btn').forEach(function(btn) {
+    var numericOnly = btn.dataset.numericOnly === 'true';
+    var isActive    = btn.classList.contains('active');
+    btn.classList.toggle('na', type === 'face' && numericOnly && !isActive);
+  });
+
+  clearHighlights();
+  if (currentKey) {
+    applyHighlights(currentKey);
+    var d = C[currentKey];
+    document.getElementById('na-banner').style.display =
+      (type === 'face' && d.naForFace) ? 'block' : 'none';
+  }
+}
+
+function selectComp(btn) {
+  document.querySelectorAll('.comp-btn').forEach(function(b) {
+    b.classList.remove('active');
+  });
+  btn.classList.add('active');
+  btn.classList.remove('na');
+
+  var key = btn.dataset.key;
+  currentKey = key;
+  var d = C[key];
+
+  clearHighlights();
+  applyHighlights(key);
+
+  var icon = document.getElementById('d-icon');
+  icon.innerHTML        = d.icon;
+  icon.style.background = d.accent;
+  icon.style.color      = d.iconColor;
+
+  document.getElementById('d-title').textContent = d.title;
+
+  var badge = document.getElementById('d-badge');
+  badge.textContent       = d.badge;
+  badge.style.color       = d.accent;
+  badge.style.borderColor = d.accent;
+  badge.style.background  = d.accent + '22';
+
+  document.getElementById('d-file').textContent = d.file;
+
+  document.getElementById('d-params').innerHTML = d.params.map(function(p) {
+    return '<div class="param-row">' +
+      '<div class="param-sig"><span class="param-n">' + p[0] + '</span>: <span class="param-t">' + p[1] + '</span></div>' +
+      '<div class="param-d">' + p[2] + '</div>' +
+      '</div>';
+  }).join('');
+
+  document.getElementById('na-banner').style.display =
+    (currentCardType === 'face' && d.naForFace) ? 'block' : 'none';
+
+  document.getElementById('d-desc').innerHTML = d.desc.split('\n').map(function(l) {
+    return l ? '<p style="margin-bottom:8px">' + l + '</p>' : '';
+  }).join('');
+
+  document.getElementById('d-code').innerHTML = d.code;
+
+  document.getElementById('detail').className = 'detail visible';
+}
+
+var themes = {
+  classic: { paperColor: '#ffffff', borderColor: '#c8c8c8', redSuitColor: '#cc0000', blackSuitColor: '#111111' },
+  blue:    { paperColor: '#ffffff', borderColor: '#a0b8d8', redSuitColor: '#1565c0', blackSuitColor: '#0d47a1' },
+  dark:    { paperColor: '#16213e', borderColor: '#4a4a7a', redSuitColor: '#ff6b6b', blackSuitColor: '#b8b8ff' },
+  cream:   { paperColor: '#faf5eb', borderColor: '#c4a882', redSuitColor: '#7b1c1c', blackSuitColor: '#3b2006' },
+  gold:    { paperColor: '#1a1200', borderColor: '#806000', redSuitColor: '#ffd700', blackSuitColor: '#c8a000' }
+};
+
+function applyColors(s) {
+  document.querySelectorAll('.playing-card').forEach(function(card) {
+    card.style.background  = s.paperColor;
+    card.style.borderColor = s.borderColor;
+  });
+  document.querySelectorAll('#card-8d .c-rank, #card-8d .c-suit, #card-8d .pip').forEach(function(el) {
+    el.style.color = s.redSuitColor;
+  });
+  document.querySelectorAll('#card-kc .c-rank, #card-kc .c-suit, #card-kc .face-rank-letter, #card-kc .face-decor-sym, #card-kc .face-suit-center').forEach(function(el) {
+    el.style.color = s.blackSuitColor;
+  });
+}
+
+function applyTheme(name) {
+  var s = themes[name];
+  applyColors(s);
+  document.querySelectorAll('.theme-btn').forEach(function(btn) {
+    btn.classList.toggle('active', btn.dataset.theme === name);
+  });
+  document.getElementById('cp-paper').value  = s.paperColor;
+  document.getElementById('cp-border').value = s.borderColor;
+  document.getElementById('cp-red').value    = s.redSuitColor;
+  document.getElementById('cp-black').value  = s.blackSuitColor;
+}
+
+function applyCustom() {
+  applyColors({
+    paperColor:     document.getElementById('cp-paper').value,
+    borderColor:    document.getElementById('cp-border').value,
+    redSuitColor:   document.getElementById('cp-red').value,
+    blackSuitColor: document.getElementById('cp-black').value
+  });
+  document.querySelectorAll('.theme-btn').forEach(function(b) { b.classList.remove('active'); });
+}
+</script>
+</body>
+</html>
